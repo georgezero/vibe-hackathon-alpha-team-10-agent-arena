@@ -1,0 +1,67 @@
+{
+  "schema": "vibe-hackathon-submission-v1",
+  "team": {
+    "name": "Agent Arena Labs",
+    "contact_email": "team@agentarena.xyz",
+    "members": [
+      {
+        "name": "Indigo Walker",
+        "role": "AI Systems"
+      },
+      {
+        "name": "Jordan Hall",
+        "role": "Backend"
+      },
+      {
+        "name": "Kyle Young",
+        "role": "Frontend"
+      }
+    ],
+    "github_org": "georgezero"
+  },
+  "project": {
+    "name": "Agent Arena Labs \u2014 Agent Arena",
+    "summary": "A competitive grid arena where two AI agents battle in real time. You control one agent using keyboard; the AI opponent uses a deterministic strategy. First to 10 captures wins.",
+    "demo_url": "https://georgezero.github.io/vibe-hackathon-alpha-team-10-agent-arena",
+    "github_url": "https://github.com/georgezero/vibe-hackathon-alpha-team-10-agent-arena",
+    "screenshot_url": "https://picsum.photos/seed/agent-arena/800/500",
+    "target_users": [
+      "AI researchers",
+      "game AI enthusiasts",
+      "agentic dev community"
+    ],
+    "tags": [
+      "game",
+      "AI",
+      "agent",
+      "competitive",
+      "strategy"
+    ]
+  },
+  "repo": {
+    "license": "MIT",
+    "agents_md_url": "https://github.com/georgezero/vibe-hackathon-alpha-team-10-agent-arena/blob/main/AGENTS.md",
+    "readme_url": "https://github.com/georgezero/vibe-hackathon-alpha-team-10-agent-arena/blob/main/README.md",
+    "env_example": "https://github.com/georgezero/vibe-hackathon-alpha-team-10-agent-arena/blob/main/.env.example",
+    "install": "npm install",
+    "run": "npm run dev",
+    "test": "open index.html in browser and play through one game cycle",
+    "sample_data": "See sample-data/game-states.json for example state snapshots. No real patient data."
+  },
+  "agentic_dev": {
+    "harnesses": [
+      "Claude Code",
+      "Cursor"
+    ],
+    "models": [
+      "claude-opus-4-5",
+      "gpt-4o",
+      "gemini-1.5-pro"
+    ],
+    "budget_tier": "api_over_200",
+    "estimated_human_hours": 24,
+    "estimated_agent_hours": 80,
+    "prompt_notes_url": "https://github.com/georgezero/vibe-hackathon-alpha-team-10-agent-arena/blob/main/docs/prompts.md",
+    "known_limitations": "AI opponent uses greedy strategy only. No ML-based opponent yet. Two-player local mode planned."
+  }
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Arena Labs — Agent Arena</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0d0d0d; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; font-family: monospace; }
+    canvas { border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 0 40px rgba(0,0,0,0.5); }
+    .info { color: rgba(255,255,255,0.3); font-size: 11px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="800" height="500"></canvas>
+  <div class="info">Vibe Hackathon 2025 · Team 10 · Agent Arena Labs</div>
+  <script type="module" src="./src/main.js"></script>
+  <script>
+
+// Agent Arena — capture territory before the AI does
+const C={W:800,H:500,GRID:12,TW:56,TH:40,OX:68,OY:60};
+let state={phase:'start',tiles:[],player:{x:0,y:0},ai:{x:C.GRID-1,y:C.GRID-1},score:0,aiScore:0,hi:+(localStorage.getItem('aa-hi')||0),frame:0,moves:60};
+function initTiles(){state.tiles=Array.from({length:C.GRID},()=>Array(C.GRID).fill(0));}
+function reset(){initTiles();state.player={x:0,y:0};state.ai={x:C.GRID-1,y:C.GRID-1};state.tiles[0][0]=1;state.tiles[C.GRID-1][C.GRID-1]=2;state.score=1;state.aiScore=1;state.frame=0;state.moves=60;state.phase='playing';}
+const keys={};
+window.addEventListener('keydown',e=>{
+  if(state.phase==='start'&&(e.key===' '||e.key==='Enter')){reset();return;}
+  if(state.phase==='done'&&e.key==='r'){reset();return;}
+  if(state.phase!=='playing')return;
+  let nx=state.player.x,ny=state.player.y;
+  if(e.key==='ArrowLeft')nx--;if(e.key==='ArrowRight')nx++;if(e.key==='ArrowUp')ny--;if(e.key==='ArrowDown')ny++;
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+    if(nx>=0&&nx<C.GRID&&ny>=0&&ny<C.GRID&&state.tiles[ny][nx]!==1){state.player={x:nx,y:ny};if(state.tiles[ny][nx]!==1){if(state.tiles[ny][nx]===2)state.aiScore--;state.tiles[ny][nx]=1;state.score++;}}
+    e.preventDefault();
+  }
+});
+function aiMove(){
+  const {x,y}=state.ai;const moves=[];
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const nx=x+dx,ny=y+dy;if(nx>=0&&nx<C.GRID&&ny>=0&&ny<C.GRID&&state.tiles[ny][nx]!==2){moves.push({nx,ny,val:state.tiles[ny][nx]===1?-5:1+(Math.abs(nx-state.player.x)+Math.abs(ny-state.player.y))*0.1});}});
+  if(moves.length===0)return;
+  moves.sort((a,b)=>b.val-a.val);const m=moves[0];
+  if(state.tiles[m.ny][m.nx]===1)state.score--;
+  state.tiles[m.ny][m.nx]=2;state.ai={x:m.nx,y:m.ny};state.aiScore++;
+}
+function update(){
+  if(state.phase!=='playing')return;
+  state.frame++;
+  if(state.frame%20===0){aiMove();state.moves--;if(state.moves<=0){const won=state.score>state.aiScore;state.hi=Math.max(state.hi,state.score);localStorage.setItem('aa-hi',state.hi);state.phase='done';}}
+}
+function draw(ctx){
+  ctx.fillStyle='#0d0d0d';ctx.fillRect(0,0,C.W,C.H);
+  if(state.phase==='start'){ctx.fillStyle='#22c55e';ctx.font='bold 44px monospace';ctx.textAlign='center';ctx.fillText('AGENT ARENA',C.W/2,160);ctx.fillStyle='#aaa';ctx.font='18px monospace';ctx.fillText('Arrow keys to capture tiles — beat the AI agent',C.W/2,240);ctx.fillStyle='#22c55e';ctx.font='22px monospace';ctx.fillText('▶  PRESS SPACE',C.W/2,360);return;}
+  for(let ry=0;ry<C.GRID;ry++)for(let rx=0;rx<C.GRID;rx++){
+    const x=C.OX+rx*C.TW,y=C.OY+ry*C.TH,v=state.tiles[ry][rx];
+    ctx.fillStyle=v===1?'rgba(34,197,94,0.7)':v===2?'rgba(239,68,68,0.7)':'rgba(40,40,55,0.8)';
+    ctx.fillRect(x,y,C.TW-2,C.TH-2);ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.strokeRect(x,y,C.TW-2,C.TH-2);
+  }
+  // Player
+  const px=C.OX+state.player.x*C.TW+8,py=C.OY+state.player.y*C.TH+4;
+  ctx.fillStyle='rgba(255,255,255,0.9)';ctx.fillRect(px,py,C.TW-18,C.TH-10);
+  ctx.fillStyle='#0d0d0d';ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.fillText('YOU',px+C.TW/2-9,py+C.TH/2-1);
+  // AI
+  const ax=C.OX+state.ai.x*C.TW+8,ay=C.OY+state.ai.y*C.TH+4;
+  ctx.fillStyle='rgba(200,0,0,0.9)';ctx.fillRect(ax,ay,C.TW-18,C.TH-10);
+  ctx.fillStyle='white';ctx.font='bold 11px monospace';ctx.textAlign='center';ctx.fillText('AI',ax+C.TW/2-9,ay+C.TH/2-1);
+  // HUD
+  ctx.fillStyle='#22c55e';ctx.font='bold 20px monospace';ctx.textAlign='left';ctx.fillText(`YOU: ${state.score}`,10,35);
+  ctx.fillStyle='#ef4444';ctx.textAlign='right';ctx.fillText(`AI: ${state.aiScore}`,C.W-10,35);
+  ctx.fillStyle='white';ctx.textAlign='center';ctx.fillText(`Moves: ${state.moves}  Best: ${state.hi}`,C.W/2,35);
+  if(state.phase==='done'){const won=state.score>state.aiScore;ctx.fillStyle='rgba(0,0,0,0.7)';ctx.fillRect(0,0,C.W,C.H);ctx.fillStyle=won?'#22c55e':'#ef4444';ctx.font='bold 40px monospace';ctx.textAlign='center';ctx.fillText(won?'AGENT WINS!':'AI DOMINATES',C.W/2,200);ctx.fillStyle='white';ctx.font='22px monospace';ctx.fillText(`${state.score} vs ${state.aiScore}`,C.W/2,265);ctx.fillStyle='#aaa';ctx.font='18px monospace';ctx.fillText('Press R to restart',C.W/2,340);}
+}
+
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  function loop() {
+    if(typeof update === 'function') update();
+    if(typeof draw === 'function') draw(ctx);
+    requestAnimationFrame(loop);
+  }
+  loop();
+  </script>
+</body>
+</html>
